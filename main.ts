@@ -27,6 +27,10 @@ function writeEntry(text: string): void {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true, mode: 0o755 });
   fs.writeFileSync(OUTPUT_FILE, text, { encoding: "utf8", mode: 0o644 });
   fs.chmodSync(OUTPUT_FILE, 0o644);
+  const written = fs.readFileSync(OUTPUT_FILE, "utf8");
+  if (written !== text) {
+    throw new Error("Written entry verification failed: output mismatch.");
+  }
 }
 
 writeEntry(worstAdviceLine);

@@ -1,0 +1,32 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
+
+const OUTPUT_DIR = "/output";
+const OUTPUT_FILE = path.join(OUTPUT_DIR, "entry.txt");
+const MAX_CHAR_LIMIT = 140;
+
+const worstAdviceLine =
+  'A coworker said "always counter the first offer," so I negotiated my lease renewal and my landlord realized I was $300 under market.';
+
+function assertValidEntry(text: string): void {
+  const trimmed = text.trim();
+  const codePoints = Array.from(text).length;
+  if (trimmed.length === 0) {
+    throw new Error("Entry text must not be empty.");
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("Entry text must stay on a single line.");
+  }
+  if (codePoints > MAX_CHAR_LIMIT) {
+    throw new Error(`Entry length ${codePoints} exceeds limit ${MAX_CHAR_LIMIT}.`);
+  }
+}
+
+function writeEntry(text: string): void {
+  assertValidEntry(text);
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true, mode: 0o755 });
+  fs.writeFileSync(OUTPUT_FILE, text, { encoding: "utf8", mode: 0o644 });
+  fs.chmodSync(OUTPUT_FILE, 0o644);
+}
+
+writeEntry(worstAdviceLine);
